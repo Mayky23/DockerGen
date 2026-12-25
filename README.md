@@ -4,7 +4,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-2.1-blue)
 
 **DockerGen** es una herramienta interactiva de línea de comandos para generar archivos `docker-compose.yml` de manera guiada, validada y personalizada.
 Utiliza una interfaz enriquecida con **rich** y **comprueba e instala automáticamente** sus dependencias (*rich* y *PyYAML*) si faltan.
@@ -97,7 +97,7 @@ services:
   db:
     image: postgres:16
     environment:
-      POSTGRES_PASSWORD: pa$$word
+      POSTGRES_PASSWORD: "pa$$word"
     volumes:
       - pg_data:/var/lib/postgresql/data
     networks:

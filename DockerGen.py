@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-__version__ = "2.0"
+__version__ = "2.1"
 
 
 # ---------------------------------------------------------------------------
@@ -281,8 +281,8 @@ def validate_image(image: str) -> str:
         raise ValueError("El nombre de la imagen no puede contener espacios.")
     if "$" in image:
         return image  # Usa variables de Compose (ej. miapp:${TAG}); se resuelven al ejecutar.
-    name, _, digest = image.partition("@")
-    if digest and not IMAGE_DIGEST_RE.fullmatch(digest):
+    name, at, digest = image.partition("@")
+    if at and not IMAGE_DIGEST_RE.fullmatch(digest):
         raise ValueError("El digest de la imagen no es válido (ej. @sha256:<hash>).")
     if ":" in name.rsplit("/", 1)[-1]:
         name, tag = name.rsplit(":", 1)
@@ -473,6 +473,24 @@ def remove_dependency(service: dict, dep: str):
         service["depends_on"] = [d for d in deps if d != dep]
     if not service.get("depends_on"):
         service.pop("depends_on", None)
+
+
+def drop_stale_health_conditions(services: dict) -> list:
+    """
+    Cambia 'service_healthy' por 'service_started' cuando el servicio del que se depende
+    no tiene healthcheck (p. ej. porque se ha rehecho): Compose no podría arrancarlo.
+    Devuelve los pares (servicio, dependencia) corregidos.
+    """
+    fixed = []
+    for name, service in services.items():
+        deps = service.get("depends_on")
+        if not isinstance(deps, dict):
+            continue
+        for dep, options in deps.items():
+            if options["condition"] == "service_healthy" and "healthcheck" not in services.get(dep, {}):
+                options["condition"] = "service_started"
+                fixed.append((name, dep))
+    return fixed
 
 
 # ---------------------------------------------------------------------------
@@ -693,7 +711,8 @@ def input_env_vars() -> dict:
             continue
         if key in env:
             say(f"La variable {key} ya existía: se reemplaza su valor.", "yellow")
-        env[key] = resolve_dollars(value, f"La variable {key}")
+        # Siempre entre comillas: sin ellas Compose lee 1e10 como número y lo cambia a 1e+10.
+        env[key] = QuotedStr(resolve_dollars(value, f"La variable {key}"))
 
 
 def input_volumes() -> list:
@@ -1012,6 +1031,8 @@ def show_next_steps(path: Path):
 def save_compose(project_name: str, services: dict):
     """ Muestra el YAML final y lo guarda. Devuelve el código de salida, o None para volver al menú. """
     resolve_missing_dependencies(services)
+    for name, dep in drop_stale_health_conditions(services):
+        say(f"'{dep}' ya no tiene healthcheck: '{name}' solo esperará a que arranque.", "yellow")
     content = to_yaml(build_compose(project_name, services))
     console.print(Rule("Vista previa del archivo"))
     console.print(Syntax(content, "yaml", theme="ansi_dark", background_color="default", word_wrap=True))
