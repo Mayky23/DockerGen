@@ -1,6 +1,11 @@
 
 # 🐳 DockerGen
 
+![License](https://img.shields.io/badge/license-MIT-green)
+![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+
 **DockerGen** es una herramienta interactiva de línea de comandos para generar archivos `docker-compose.yml` de manera guiada, validada y personalizada.
 Utiliza una interfaz enriquecida con **rich** y **comprueba e instala automáticamente** sus dependencias (*rich* y *PyYAML*) si faltan.
 
@@ -125,3 +130,9 @@ docker compose -f docker-compose.yml down
 
 ## Contribuyente :
 - [@Tenvid](https://github.com/Tenvid)
+
+---
+
+## Licencia
+
+Distribuido bajo licencia [MIT](LICENSE). © 2026 Miguel Ángel Roldán de Haro ([Mayky23](https://github.com/Mayky23)).
